@@ -8,7 +8,7 @@ module.exports = {
     .addStringOption(opt => opt.setName('reason').setDescription('Reason for closing').setRequired(false)),
 
   async execute(interaction) {
-    const ticket = db.prepare(`SELECT * FROM tickets WHERE channel_id=? AND status='open'`).get(interaction.channel.id);
+    const ticket = await db.prepare(`SELECT * FROM tickets WHERE channel_id=? AND status='open'`).get(interaction.channel.id);
     if (!ticket) return interaction.reply({ content: '❌ This is not an open ticket channel.', ephemeral: true });
 
     const isOwner = ticket.user_id === interaction.user.id;
@@ -16,7 +16,7 @@ module.exports = {
     if (!isOwner && !isStaff) return interaction.reply({ content: '❌ Only the ticket owner or staff can close this.', ephemeral: true });
 
     const reason = interaction.options.getString('reason') || 'No reason provided';
-    db.prepare(`UPDATE tickets SET status='closed', closed_at=datetime('now') WHERE id=?`).run(ticket.id);
+    await db.prepare(`UPDATE tickets SET status='closed', closed_at=datetime('now') WHERE id=?`).run(ticket.id);
 
     const embed = new EmbedBuilder()
       .setTitle('🔒 Ticket Closed')

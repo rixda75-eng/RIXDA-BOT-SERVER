@@ -42,13 +42,13 @@ module.exports = {
       if (!match) return interaction.reply({ content: '❌ Invalid format. Use `MM-DD` or `YYYY-MM-DD`.', ephemeral: true });
       const formatted = match[1] ? dateStr : `2000-${dateStr}`;
 
-      db.prepare(`INSERT OR REPLACE INTO birthdays (user_id, guild_id, birthday) VALUES (?,?,?)`).run(interaction.user.id, interaction.guild.id, formatted);
+      await db.prepare(`INSERT OR REPLACE INTO birthdays (user_id, guild_id, birthday) VALUES (?,?,?)`).run(interaction.user.id, interaction.guild.id, formatted);
       return interaction.reply({ embeds: [new EmbedBuilder().setColor(0xFFD700).setDescription(`🎂 Birthday set to **${dateStr}**!`)], ephemeral: true });
     }
 
     if (sub === 'info') {
       const user = interaction.options.getUser('user') || interaction.user;
-      const row = db.prepare(`SELECT * FROM birthdays WHERE user_id=? AND guild_id=?`).get(user.id, interaction.guild.id);
+      const row = await db.prepare(`SELECT * FROM birthdays WHERE user_id=? AND guild_id=?`).get(user.id, interaction.guild.id);
       if (!row) return interaction.reply({ content: `📭 ${user.tag} hasn't set their birthday.`, ephemeral: true });
       const parts = row.birthday.split('-');
       const display = parts.length === 3 ? `${parts[1]}/${parts[2]}` : row.birthday;
@@ -56,7 +56,7 @@ module.exports = {
     }
 
     if (sub === 'list') {
-      const rows = db.prepare(`SELECT * FROM birthdays WHERE guild_id=? ORDER BY birthday`).all(interaction.guild.id);
+      const rows = await db.prepare(`SELECT * FROM birthdays WHERE guild_id=? ORDER BY birthday`).all(interaction.guild.id);
       if (!rows.length) return interaction.reply({ content: '📭 No birthdays set.', ephemeral: true });
       const embed = new EmbedBuilder()
         .setTitle('🎂 Birthday List')
@@ -71,7 +71,7 @@ module.exports = {
 
     if (sub === 'next') {
       const now = new Date();
-      const rows = db.prepare(`SELECT * FROM birthdays WHERE guild_id=?`).all(interaction.guild.id);
+      const rows = await db.prepare(`SELECT * FROM birthdays WHERE guild_id=?`).all(interaction.guild.id);
       if (!rows.length) return interaction.reply({ content: '📭 No birthdays set.', ephemeral: true });
 
       const withDays = rows.map(r => {
@@ -96,7 +96,7 @@ module.exports = {
     }
 
     if (sub === 'remove') {
-      const result = db.prepare(`DELETE FROM birthdays WHERE user_id=? AND guild_id=?`).run(interaction.user.id, interaction.guild.id);
+      const result = await db.prepare(`DELETE FROM birthdays WHERE user_id=? AND guild_id=?`).run(interaction.user.id, interaction.guild.id);
       if (!result.changes) return interaction.reply({ content: '❌ You have no birthday set.', ephemeral: true });
       return interaction.reply({ content: '✅ Your birthday has been removed.', ephemeral: true });
     }
@@ -106,7 +106,7 @@ module.exports = {
         return interaction.reply({ content: '❌ You need Manage Server permission.', ephemeral: true });
       }
       const channel = interaction.options.getChannel('channel');
-      db.prepare(`INSERT OR REPLACE INTO birthday_channels (guild_id, channel_id) VALUES (?,?)`).run(interaction.guild.id, channel.id);
+      await db.prepare(`INSERT OR REPLACE INTO birthday_channels (guild_id, channel_id) VALUES (?,?)`).run(interaction.guild.id, channel.id);
       return interaction.reply({ embeds: [new EmbedBuilder().setColor(0x00FF7F).setDescription(`✅ Birthday announcements will be sent to <#${channel.id}>!`)] });
     }
   },

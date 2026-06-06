@@ -7,7 +7,7 @@ module.exports = {
     .setDescription('Claim your daily coins reward'),
 
   async execute(interaction) {
-    const row = getOrCreate(interaction.user.id, interaction.guild.id);
+    const row = await getOrCreate(interaction.user.id, interaction.guild.id);
     if (row.last_daily) {
       const last = new Date(row.last_daily + ' UTC');
       const diff = Date.now() - last.getTime();
@@ -23,8 +23,8 @@ module.exports = {
       }
     }
     const reward = Math.floor(Math.random() * 500) + 200;
-    addBalance(interaction.user.id, interaction.guild.id, reward);
-    setLastAction(interaction.user.id, interaction.guild.id, 'last_daily');
+    await addBalance(interaction.user.id, interaction.guild.id, reward);
+    await setLastAction(interaction.user.id, interaction.guild.id, 'last_daily');
     const embed = new EmbedBuilder()
       .setTitle('📅 Daily Reward!')
       .setDescription(`You claimed ${formatMoney(reward)}!`)

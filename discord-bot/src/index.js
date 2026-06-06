@@ -1,6 +1,6 @@
 // ============================================================
 //  FULL-FEATURED DISCORD BOT — src/index.js  (v2.0)
-//  discord.js v14 | @discordjs/voice | better-sqlite3
+//  discord.js v14 | @discordjs/voice | sqlite3
 // ============================================================
 require('dotenv').config();
 const {
@@ -313,7 +313,7 @@ client.on('interactionCreate', async (interaction) => {
   // ── Verify button ─────────────────────────────────────
   if (interaction.isButton() && interaction.customId === 'verify_button') {
     const db = require('./utils/database');
-    const config = db.prepare('SELECT * FROM autoverify WHERE guild_id=?').get(interaction.guild.id);
+    const config = await db.prepare('SELECT * FROM autoverify WHERE guild_id=?').get(interaction.guild.id);
     if (!config?.role_id) return interaction.reply({ content: '❌ Verification role not configured.', ephemeral: true });
     const member = interaction.member;
     if (member.roles.cache.has(config.role_id))
@@ -330,12 +330,12 @@ client.on('interactionCreate', async (interaction) => {
 // ── Auto-role on member join ───────────────────────────────
 client.on('guildMemberAdd', async (member) => {
   const db = require('./utils/database');
-  const roles = db.prepare('SELECT role_id FROM autoroles WHERE guild_id=?').all(member.guild.id);
+  const roles = await db.prepare('SELECT role_id FROM autoroles WHERE guild_id=?').all(member.guild.id);
   for (const row of roles) {
     const role = member.guild.roles.cache.get(row.role_id);
     if (role) await member.roles.add(role).catch(() => {});
   }
-  const verify = db.prepare('SELECT * FROM autoverify WHERE guild_id=?').get(member.guild.id);
+  const verify = await db.prepare('SELECT * FROM autoverify WHERE guild_id=?').get(member.guild.id);
   if (verify?.enabled && verify.role_id) {
     const role = member.guild.roles.cache.get(verify.role_id);
     if (role) await member.roles.add(role).catch(() => {});
@@ -347,9 +347,9 @@ cron.schedule('0 8 * * *', async () => {
   const db = require('./utils/database');
   const today = new Date();
   const mmdd = `${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-  const birthdays = db.prepare('SELECT * FROM birthdays WHERE birthday LIKE ?').all(`%-${mmdd}`);
+  const birthdays = await db.prepare('SELECT * FROM birthdays WHERE birthday LIKE ?').all(`%-${mmdd}`);
   for (const row of birthdays) {
-    const chanRow = db.prepare('SELECT channel_id FROM birthday_channels WHERE guild_id=?').get(row.guild_id);
+    const chanRow = await db.prepare('SELECT channel_id FROM birthday_channels WHERE guild_id=?').get(row.guild_id);
     if (!chanRow) continue;
     try {
       const guild   = await client.guilds.fetch(row.guild_id);

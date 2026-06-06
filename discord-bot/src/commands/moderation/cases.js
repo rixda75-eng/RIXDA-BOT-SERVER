@@ -14,7 +14,7 @@ module.exports = {
     const caseId = interaction.options.getInteger('case-id');
 
     if (caseId) {
-      const c = db.prepare(`SELECT * FROM moderation WHERE id=? AND guild_id=?`).get(caseId, interaction.guild.id);
+      const c = await db.prepare(`SELECT * FROM moderation WHERE id=? AND guild_id=?`).get(caseId, interaction.guild.id);
       if (!c) return interaction.reply({ content: '❌ Case not found.', ephemeral: true });
       const embed = new EmbedBuilder()
         .setTitle(`Case #${c.id}`)
@@ -31,7 +31,7 @@ module.exports = {
     }
 
     if (target) {
-      const cases = db.prepare(`SELECT * FROM moderation WHERE guild_id=? AND user_id=? ORDER BY id DESC LIMIT 15`).all(interaction.guild.id, target.id);
+      const cases = await db.prepare(`SELECT * FROM moderation WHERE guild_id=? AND user_id=? ORDER BY id DESC LIMIT 15`).all(interaction.guild.id, target.id);
       if (!cases.length) return interaction.reply({ content: `📭 No cases found for ${target.tag}.`, ephemeral: true });
       const embed = new EmbedBuilder()
         .setTitle(`📋 Cases for ${target.tag}`)
@@ -42,7 +42,7 @@ module.exports = {
       return interaction.reply({ embeds: [embed] });
     }
 
-    const cases = db.prepare(`SELECT * FROM moderation WHERE guild_id=? ORDER BY id DESC LIMIT 10`).all(interaction.guild.id);
+    const cases = await db.prepare(`SELECT * FROM moderation WHERE guild_id=? ORDER BY id DESC LIMIT 10`).all(interaction.guild.id);
     if (!cases.length) return interaction.reply({ content: '📭 No cases found.', ephemeral: true });
     const embed = new EmbedBuilder()
       .setTitle('📋 Recent Cases')
