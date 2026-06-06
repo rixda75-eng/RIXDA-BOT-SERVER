@@ -37,7 +37,7 @@ module.exports = {
 
       await interaction.guild.bans.create(target.id, { reason, deleteMessageDays: deleteDays });
 
-      db.prepare(`INSERT INTO moderation (guild_id, user_id, moderator_id, action, reason) VALUES (?,?,?,?,?)`)
+      await db.prepare(`INSERT INTO moderation (guild_id, user_id, moderator_id, action, reason) VALUES (?,?,?,?,?)`)
         .run(interaction.guild.id, target.id, interaction.user.id, 'ban', reason);
 
       const embed = new EmbedBuilder()

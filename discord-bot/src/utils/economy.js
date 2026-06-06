@@ -1,29 +1,30 @@
 const db = require('./database');
 
-function getOrCreate(userId, guildId) {
-  let row = db.prepare('SELECT * FROM economy WHERE user_id=? AND guild_id=?').get(userId, guildId);
+async function getOrCreate(userId, guildId) {
+  let row = await db.prepare('SELECT * FROM economy WHERE user_id=? AND guild_id=?').get(userId, guildId);
   if (!row) {
-    db.prepare('INSERT INTO economy (user_id, guild_id, balance) VALUES (?,?,?)').run(userId, guildId, 0);
-    row = db.prepare('SELECT * FROM economy WHERE user_id=? AND guild_id=?').get(userId, guildId);
+    await db.prepare('INSERT INTO economy (user_id, guild_id, balance) VALUES (?,?,?)').run(userId, guildId, 0);
+    row = await db.prepare('SELECT * FROM economy WHERE user_id=? AND guild_id=?').get(userId, guildId);
   }
   return row;
 }
 
-function addBalance(userId, guildId, amount) {
-  getOrCreate(userId, guildId);
-  db.prepare('UPDATE economy SET balance = balance + ? WHERE user_id=? AND guild_id=?').run(amount, userId, guildId);
+async function addBalance(userId, guildId, amount) {
+  await getOrCreate(userId, guildId);
+  await db.prepare('UPDATE economy SET balance = balance + ? WHERE user_id=? AND guild_id=?').run(amount, userId, guildId);
 }
 
-function getBalance(userId, guildId) {
-  return getOrCreate(userId, guildId).balance;
+async function getBalance(userId, guildId) {
+  const row = await getOrCreate(userId, guildId);
+  return row.balance;
 }
 
-function setLastAction(userId, guildId, field) {
-  db.prepare(`UPDATE economy SET ${field}=datetime('now') WHERE user_id=? AND guild_id=?`).run(userId, guildId);
+async function setLastAction(userId, guildId, field) {
+  await db.prepare(`UPDATE economy SET ${field}=datetime('now') WHERE user_id=? AND guild_id=?`).run(userId, guildId);
 }
 
-function getCooldown(userId, guildId, field) {
-  const row = getOrCreate(userId, guildId);
+async function getCooldown(userId, guildId, field) {
+  const row = await getOrCreate(userId, guildId);
   return row[field];
 }
 

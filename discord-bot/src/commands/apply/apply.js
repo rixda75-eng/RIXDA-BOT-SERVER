@@ -24,7 +24,7 @@ module.exports = {
 
     if (sub === 'submit') {
       const position = interaction.options.getString('position');
-      const config = db.prepare(`SELECT * FROM app_config WHERE guild_id=?`).get(interaction.guild.id);
+      const config = await db.prepare(`SELECT * FROM app_config WHERE guild_id=?`).get(interaction.guild.id);
       if (!config) return interaction.reply({ content: '❌ Applications are not set up in this server. Ask an admin to run `/app-admin setup`.', ephemeral: true });
 
       const questions = JSON.parse(config.questions);
@@ -52,10 +52,10 @@ module.exports = {
 
       const answers = questions.map((_, i) => submitted.fields.getTextInputValue(`answer_${i}`) || '');
 
-      db.prepare(`INSERT INTO applications (guild_id, user_id, position, answers) VALUES (?,?,?,?)`)
+      const insertResult = await db.prepare(`INSERT INTO applications (guild_id, user_id, position, answers) VALUES (?,?,?,?)`)
         .run(interaction.guild.id, interaction.user.id, position, JSON.stringify(answers));
 
-      const appRow = db.prepare(`SELECT last_insert_rowid() as id`).get();
+      const appRow = { id: insertResult.lastID };
 
       // Send to review channel
       const reviewEmbed = new EmbedBuilder()
@@ -79,7 +79,7 @@ module.exports = {
     }
 
     if (sub === 'status') {
-      const app = db.prepare(`SELECT * FROM applications WHERE guild_id=? AND user_id=? ORDER BY id DESC LIMIT 1`)
+      const app = await db.prepare(`SELECT * FROM applications WHERE guild_id=? AND user_id=? ORDER BY id DESC LIMIT 1`)
         .get(interaction.guild.id, interaction.user.id);
       if (!app) return interaction.reply({ content: '📭 You have no applications in this server.', ephemeral: true });
 
@@ -97,7 +97,7 @@ module.exports = {
     }
 
     if (sub === 'list') {
-      const apps = db.prepare(`SELECT * FROM applications WHERE guild_id=? AND user_id=? ORDER BY id DESC LIMIT 10`)
+      const apps = await db.prepare(`SELECT * FROM applications WHERE guild_id=? AND user_id=? ORDER BY id DESC LIMIT 10`)
         .all(interaction.guild.id, interaction.user.id);
       if (!apps.length) return interaction.reply({ content: '📭 You have no applications.', ephemeral: true });
 

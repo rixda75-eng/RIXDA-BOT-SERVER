@@ -24,7 +24,7 @@ module.exports = {
       const channel = interaction.options.getChannel('channel');
       const role = interaction.options.getRole('role');
 
-      db.prepare(`INSERT OR REPLACE INTO autoverify (guild_id, channel_id, role_id, enabled) VALUES (?,?,?,1)`)
+      await db.prepare(`INSERT OR REPLACE INTO autoverify (guild_id, channel_id, role_id, enabled) VALUES (?,?,?,1)`)
         .run(interaction.guild.id, channel.id, role.id);
 
       const verifyEmbed = new EmbedBuilder()
@@ -56,7 +56,7 @@ module.exports = {
     }
 
     if (sub === 'dashboard') {
-      const config = db.prepare(`SELECT * FROM autoverify WHERE guild_id=?`).get(interaction.guild.id);
+      const config = await db.prepare(`SELECT * FROM autoverify WHERE guild_id=?`).get(interaction.guild.id);
       if (!config) return interaction.reply({ content: '❌ Verification not configured. Run `/autoverify setup` first.', ephemeral: true });
 
       const embed = new EmbedBuilder()

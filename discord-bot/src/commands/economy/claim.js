@@ -22,11 +22,11 @@ module.exports = {
     }
 
     // Check if already claimed (store in DB as a special inventory item)
-    const claimed = db.prepare(`SELECT * FROM inventory WHERE user_id=? AND guild_id=? AND item_name=?`).get(interaction.user.id, interaction.guild.id, `CLAIM_${code}`);
+    const claimed = await db.prepare(`SELECT * FROM inventory WHERE user_id=? AND guild_id=? AND item_name=?`).get(interaction.user.id, interaction.guild.id, `CLAIM_${code}`);
     if (claimed) return interaction.reply({ content: '❌ You already claimed this code!', ephemeral: true });
 
-    addBalance(interaction.user.id, interaction.guild.id, codes[code]);
-    db.prepare(`INSERT INTO inventory (user_id, guild_id, item_name, quantity) VALUES (?,?,?,1)`).run(interaction.user.id, interaction.guild.id, `CLAIM_${code}`);
+    await addBalance(interaction.user.id, interaction.guild.id, codes[code]);
+    await db.prepare(`INSERT INTO inventory (user_id, guild_id, item_name, quantity) VALUES (?,?,?,1)`).run(interaction.user.id, interaction.guild.id, `CLAIM_${code}`);
 
     return interaction.reply({ embeds: [new EmbedBuilder()
       .setTitle('🎁 Code Claimed!')

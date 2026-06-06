@@ -27,7 +27,7 @@ module.exports = {
       if (isNaN(date.getTime())) return interaction.reply({ content: '❌ Invalid date format. Use `YYYY-MM-DD HH:MM`', ephemeral: true });
       if (date < new Date()) return interaction.reply({ content: '❌ That date is in the past!', ephemeral: true });
 
-      db.prepare(`INSERT INTO countdowns (guild_id, channel_id, event_name, end_time) VALUES (?,?,?,?)`)
+      await db.prepare(`INSERT INTO countdowns (guild_id, channel_id, event_name, end_time) VALUES (?,?,?,?)`)
         .run(interaction.guild.id, interaction.channel.id, event, date.toISOString());
 
       const embed = new EmbedBuilder()
@@ -44,7 +44,7 @@ module.exports = {
 
     if (sub === 'list') {
       const now = new Date().toISOString();
-      const rows = db.prepare(`SELECT * FROM countdowns WHERE guild_id=? AND end_time > ? ORDER BY end_time ASC LIMIT 10`).all(interaction.guild.id, now);
+      const rows = await db.prepare(`SELECT * FROM countdowns WHERE guild_id=? AND end_time > ? ORDER BY end_time ASC LIMIT 10`).all(interaction.guild.id, now);
       if (!rows.length) return interaction.reply({ content: '📭 No active countdowns.', ephemeral: true });
 
       const embed = new EmbedBuilder()

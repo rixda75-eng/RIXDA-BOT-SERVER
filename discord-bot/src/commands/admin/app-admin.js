@@ -38,7 +38,7 @@ module.exports = {
       const questionsRaw = interaction.options.getString('questions');
       const questions = questionsRaw.split('|').map(q => q.trim()).slice(0, 5);
 
-      db.prepare(`INSERT OR REPLACE INTO app_config (guild_id, review_channel_id, questions) VALUES (?,?,?)`)
+      await db.prepare(`INSERT OR REPLACE INTO app_config (guild_id, review_channel_id, questions) VALUES (?,?,?)`)
         .run(interaction.guild.id, channel.id, JSON.stringify(questions));
 
       const embed = new EmbedBuilder()
@@ -53,10 +53,10 @@ module.exports = {
     }
 
     if (sub === 'dashboard') {
-      const total = db.prepare(`SELECT COUNT(*) as c FROM applications WHERE guild_id=?`).get(interaction.guild.id);
-      const pending = db.prepare(`SELECT COUNT(*) as c FROM applications WHERE guild_id=? AND status='pending'`).get(interaction.guild.id);
-      const approved = db.prepare(`SELECT COUNT(*) as c FROM applications WHERE guild_id=? AND status='approved'`).get(interaction.guild.id);
-      const denied = db.prepare(`SELECT COUNT(*) as c FROM applications WHERE guild_id=? AND status='denied'`).get(interaction.guild.id);
+      const total = await db.prepare(`SELECT COUNT(*) as c FROM applications WHERE guild_id=?`).get(interaction.guild.id);
+      const pending = await db.prepare(`SELECT COUNT(*) as c FROM applications WHERE guild_id=? AND status='pending'`).get(interaction.guild.id);
+      const approved = await db.prepare(`SELECT COUNT(*) as c FROM applications WHERE guild_id=? AND status='approved'`).get(interaction.guild.id);
+      const denied = await db.prepare(`SELECT COUNT(*) as c FROM applications WHERE guild_id=? AND status='denied'`).get(interaction.guild.id);
 
       const embed = new EmbedBuilder()
         .setTitle('📊 Application Dashboard')
@@ -72,7 +72,7 @@ module.exports = {
     }
 
     if (sub === 'list') {
-      const apps = db.prepare(`SELECT * FROM applications WHERE guild_id=? AND status='pending' ORDER BY id DESC LIMIT 10`).all(interaction.guild.id);
+      const apps = await db.prepare(`SELECT * FROM applications WHERE guild_id=? AND status='pending' ORDER BY id DESC LIMIT 10`).all(interaction.guild.id);
       if (!apps.length) return interaction.reply({ content: '📭 No pending applications.', ephemeral: true });
 
       const embed = new EmbedBuilder()
@@ -86,14 +86,14 @@ module.exports = {
     if (sub === 'review') {
       const id = interaction.options.getInteger('id');
       const action = interaction.options.getString('action');
-      const app = db.prepare(`SELECT * FROM applications WHERE id=? AND guild_id=?`).get(id, interaction.guild.id);
+      const app = await db.prepare(`SELECT * FROM applications WHERE id=? AND guild_id=?`).get(id, interaction.guild.id);
       if (!app) return interaction.reply({ content: '❌ Application not found.', ephemeral: true });
 
-      db.prepare(`UPDATE applications SET status=?, reviewed_by=?, reviewed_at=datetime('now') WHERE id=?`)
+      await db.prepare(`UPDATE applications SET status=?, reviewed_by=?, reviewed_at=datetime('now') WHERE id=?`)
         .run(action, interaction.user.id, id);
 
       const answers = JSON.parse(app.answers);
-      const config = db.prepare(`SELECT * FROM app_config WHERE guild_id=?`).get(interaction.guild.id);
+      const config = await db.prepare(`SELECT * FROM app_config WHERE guild_id=?`).get(interaction.guild.id);
       const questions = config ? JSON.parse(config.questions) : [];
 
       const embed = new EmbedBuilder()

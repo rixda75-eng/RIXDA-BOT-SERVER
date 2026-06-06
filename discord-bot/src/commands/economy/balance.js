@@ -9,7 +9,7 @@ module.exports = {
 
   async execute(interaction) {
     const user = interaction.options.getUser('user') || interaction.user;
-    const bal = getBalance(user.id, interaction.guild.id);
+    const bal = await getBalance(user.id, interaction.guild.id);
     const embed = new EmbedBuilder()
       .setTitle(`💳 ${user.username}'s Balance`)
       .setDescription(formatMoney(bal))
